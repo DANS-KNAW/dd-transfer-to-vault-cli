@@ -99,6 +99,13 @@ class TransferStatusTest {
         Files.createDirectories(pipelineWorkingDir.resolve("extract-metadata/inbox"));
         Files.createFile(pipelineWorkingDir.resolve("extract-metadata/inbox/test.zip"));
 
+        // Transfer inbox with failed box
+        Path pipelineCollectInbox = directories.getCollectInboxes().resolve("test-pipeline");
+        Files.createDirectories(pipelineCollectInbox.resolve("failed"));
+        Files.createFile(pipelineCollectInbox.resolve("failed/failed1.zip"));
+        Files.createFile(pipelineCollectInbox.resolve("failed/failed2.zip"));
+        Files.createFile(pipelineCollectInbox.resolve("upload.partial"));
+
         // Data vault batches
         Path pipelineDataVaultBatchRoot = directories.getDataVaultBatchRoot().resolve("test-pipeline");
         Path inbox = pipelineDataVaultBatchRoot.resolve("inbox");
@@ -118,6 +125,9 @@ class TransferStatusTest {
             assertThat(output).contains("status test-pipeline at");
             assertThat(output).contains("* dd-transfer-to-vault:");
             assertThat(output).contains("transfer inbox");
+            assertThat(output).contains("transfer inbox                : 0 items");
+            assertThat(output).contains("transfer inbox (partials)     : 1 items");
+            assertThat(output).contains("transfer inbox failed         : 2 items");
             assertThat(output).contains("extract metadata inbox        : 1 items");
             assertThat(output).contains("* dd-data-vault:");
             assertThat(output).contains("BATCH                 INBOX (SIZE)        PROCESSED (SIZE)        FAILED (SIZE)");

@@ -25,6 +25,7 @@ import picocli.CommandLine.Option;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
@@ -66,6 +67,7 @@ public class TransferStatus implements Callable<Integer> {
         System.out.println("* dd-transfer-to-vault:");
         statusLine(collectInbox, "transfer inbox", "*.zip");
         statusLine(collectInbox, "transfer inbox (partials)", "*.partial");
+        statusLine(collectInbox.resolve("failed"), "transfer inbox failed", "*.zip");
         statusLine(workingSpaceBaseDir.resolve("extract-metadata/inbox"), "extract metadata inbox");
         statusLine(workingSpaceBaseDir.resolve("extract-metadata/outbox/failed"), "extract metadata failed", "*.zip");
         statusLine(workingSpaceBaseDir.resolve("extract-metadata/outbox/rejected"), "extract metadata rejected", "*.zip");
@@ -100,8 +102,9 @@ public class TransferStatus implements Callable<Integer> {
         if (Files.exists(dir)) {
             try (Stream<Path> stream = Files.list(dir)) {
                 Stream<Path> filteredStream = stream;
-                if (filter != null && filter.equals("*.zip")) {
-                    filteredStream = filteredStream.filter(p -> p.getFileName().toString().endsWith(".zip"));
+                if (filter != null) {
+                    PathMatcher matcher = dir.getFileSystem().getPathMatcher("glob:" + filter);
+                    filteredStream = filteredStream.filter(p -> matcher.matches(p.getFileName()));
                 }
                 count = filteredStream.count();
                 size = FileUtils.byteCountToDisplaySize(FileUtils.sizeOfDirectory(dir.toFile()));
